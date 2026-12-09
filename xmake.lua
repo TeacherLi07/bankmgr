@@ -25,6 +25,7 @@ target("bankmgr")
     set_kind("binary")
     add_files("src/*.cpp")
     add_files("src/main.cpp")
+    remove_files("src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp")
     add_includedirs(".")
 
 -- xmake run bankmgr
@@ -33,9 +34,8 @@ target("bankmgr")
 target("test-lxh")
     set_kind("binary")
     add_files("tests/test-lxh.cpp")
-    add_files("src/*.cpp")
+    add_files("src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp")
     add_includedirs("src")
-    remove_files("src/main.cpp")
 -- xmake run test-lxh
 
 target("test-wzs")
@@ -43,7 +43,7 @@ target("test-wzs")
     add_files("tests/test-wzs.cpp")
     add_files("src/*.cpp")
     add_includedirs("src")
-    remove_files("src/main.cpp")
+    remove_files("src/main.cpp", "src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp")
 -- xmake run test-wzs
 
 target("test-wj")
@@ -51,7 +51,7 @@ target("test-wj")
     add_files("tests/test-wj.cpp")
     add_files("src/*.cpp")
     add_includedirs("src")
-    remove_files("src/main.cpp")
+    remove_files("src/main.cpp", "src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp")
 -- xmake run test-wj
 
 target("test-wmk")
@@ -59,7 +59,7 @@ target("test-wmk")
     add_files("tests/test-wmk.cpp")
     add_files("src/*.cpp")
     add_includedirs("src")
-    remove_files("src/main.cpp")
+    remove_files("src/main.cpp", "src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp")
 -- xmake run test-wmk
 
 target("test-lzy")
@@ -67,7 +67,7 @@ target("test-lzy")
     add_files("tests/test-lzy.cpp")
     add_files("src/*.cpp")
     add_includedirs("src")
-    remove_files("src/main.cpp")
+    remove_files("src/main.cpp", "src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp")
 -- xmake run test-lzy
 
 --
