@@ -1,185 +1,179 @@
 #include "input.h"
-#include "banklist.h"
-#include <iostream>
-using std::cin;
-using std::cout;
-using std::string;
-// Function to input a choice character with validation
-void inputchoice(char &choice)
+#include "BankException.h"
+#include <cmath>
+
+static std::string readLineOrCancel(std::istream& in)
+{
+    std::string line;
+    if (!std::getline(in, line))
+    {
+        throw OperationCancelledException();
+    }
+    if (!line.empty() && line.back() == '\r')
+    {
+        line.pop_back();
+    }
+    if (line == "0")
+    {
+        throw OperationCancelledException();
+    }
+    return line;
+}
+
+char InputHelper::readChoice(std::istream& in, std::ostream& out, const std::string& prompt)
 {
     while (true)
     {
-        cout << "请输入你的选择:\n";
-        string temp_input;
-        getline(cin, temp_input);
-        if (temp_input.length() != 1)
+        out << prompt << '\n';
+        std::string line;
+        if (!std::getline(in, line))
         {
-            cout << "输入错误，请重新输入！\n";
-            continue;
+            throw OperationCancelledException();
         }
-        else
+        if (!line.empty() && line.back() == '\r')
         {
-            choice = temp_input[0];
-            return;
+            line.pop_back();
         }
+        if (line.length() == 1)
+        {
+            return line[0];
+        }
+        out << "输入错误，请重新输入！\n";
     }
 }
-// 该函数用于输入字符串，防止字符串中含有除数字之外其他字符
-void inputAccountID(string &accountID)
+
+std::string InputHelper::readAccountID(std::istream& in, std::ostream& out, const std::string& prompt)
 {
     while (true)
     {
-        bool flag_input = true;
-        string temp_input;
-        getline(cin, temp_input);
-        if(temp_input.empty())
+        out << prompt;
+        std::string line = readLineOrCancel(in);
+        if (line.empty())
         {
-            cout << "输入错误，请重新输入！\n";
+            out << "输入不能为空，请重新输入！\n";
             continue;
         }
-        for (int i = 0; i < temp_input.size(); i++)
+        bool allDigits = true;
+        for (char ch : line)
         {
-            if (temp_input[i] < '0' || temp_input[i] > '9')
+            if (ch < '0' || ch > '9')
             {
-                flag_input = false;
+                allDigits = false;
                 break;
             }
         }
-        if (!flag_input)
+        if (allDigits)
         {
-            cout << "输入错误，请重新输入！\n";
-            continue;
+            return line;
         }
-        else
-        {
-            accountID = temp_input;
-            return;
-        }
+        out << "账号只能包含数字，请重新输入！\n";
     }
 }
-void inputName(string &name)
+
+std::string InputHelper::readName(std::istream& in, std::ostream& out, const std::string& prompt)
 {
     while (true)
     {
-        string temp_input;
-        getline(cin, temp_input);
-        if (temp_input.empty())
+        out << prompt;
+        std::string line = readLineOrCancel(in);
+        if (!line.empty())
         {
-            cout << "输入错误，请重新输入！\n";
-            continue;
+            return line;
         }
-        else
-        {
-            name = temp_input;
-            return;
-        }
+        out << "姓名不能为空，请重新输入！\n";
     }
 }
-void inputpassword(string &password)
+
+std::string InputHelper::readPassword(std::istream& in, std::ostream& out, const std::string& prompt)
 {
     while (true)
     {
-        string temp_input;
-        getline(cin, temp_input);
-        if (temp_input.empty())
+        out << prompt;
+        std::string line = readLineOrCancel(in);
+        if (line.empty())
         {
-            cout << "输入错误，请重新输入！\n";
+            out << "密码不能为空，请重新输入！\n";
             continue;
         }
-        else
+        if (line.find(' ') != std::string::npos)
         {
-            password = temp_input;
-            return;
+            out << "密码不能包含空格，请重新输入！\n";
+            continue;
         }
+        return line;
     }
 }
-void inputgender(int &gender)
+
+bool InputHelper::readGender(std::istream& in, std::ostream& out)
 {
     while (true)
     {
-        string temp_input;
-        getline(cin, temp_input);
-        if (temp_input.length() != 1)
-        {
-            cout << "输入错误，请重新输入！\n";
-            continue;
-        }
-        else
-        {
-            gender = temp_input[0] - '0';
-            return;
-        }
+        out << "请输入性别（男性:1，女性:2，输入0退出当前操作）: ";
+        std::string line = readLineOrCancel(in);
+        if (line == "1")
+            return true;
+        if (line == "2")
+            return false;
+        out << "性别输入错误！请重新输入！\n";
     }
 }
-void inputmoney(long long &balance)
+
+long long InputHelper::readMoneyInCents(std::istream& in, std::ostream& out, const std::string& prompt)
 {
     while (true)
     {
-        string temp_input;
-        getline(cin, temp_input);
-        if (temp_input.empty())
+        out << prompt;
+        std::string line = readLineOrCancel(in);
+        if (line.empty())
         {
-            cout << "输入错误，请重新输入！\n";
+            out << "输入不能为空，请重新输入！\n";
             continue;
         }
         try
         {
-            balance = (long long)(std::stod(temp_input)*100);
-            return;
+            double yuan = std::stod(line);
+            long long cents = std::llround(yuan * 100.0);
+            if (cents < 0)
+            {
+                out << "金额不能为负数，请重新输入！\n";
+                continue;
+            }
+            return cents;
         }
-        catch (const std::invalid_argument &)
+        catch (...)
         {
-            cout << "输入错误，请重新输入！\n";
-            continue;
-        }
-        catch (const std::out_of_range &)
-        {
-            cout << "输入的金额精度有误，请重新输入！\n";
-            continue;
+            out << "输入的金额格式有误，请重新输入！\n";
         }
     }
 }
-void inputdate(Date &date)
+
+Date InputHelper::readDate(std::istream& in, std::ostream& out, const std::string& prompt)
 {
     while (true)
     {
-        string temp_input;
-        getline(cin, temp_input);
-        if (temp_input.length() != 8)
-        {
-            cout << "输入错误，请重新输入！\n";
-            continue;
-        }
+        out << prompt;
+        std::string line = readLineOrCancel(in);
         try
         {
-            date.year = std::stoi(temp_input.substr(0, 4));
-            date.month = std::stoi(temp_input.substr(4, 2));
-            date.day = std::stoi(temp_input.substr(6, 2));
-            return;
+            return Date::parse(line);
         }
-        catch (const std::invalid_argument &)
+        catch (const InvalidDateException& e)
         {
-            cout << "输入的日期有误，请重新输入！\n";
-            continue;
+            out << e.what() << "，请重新输入！\n";
         }
     }
 }
-void inputAccountType(int &isFixed)
+
+bool InputHelper::readAccountType(std::istream& in, std::ostream& out)
 {
     while (true)
     {
-        string temp_input;
-        getline(cin, temp_input);
-        if (temp_input.length() != 1)
-        {
-            cout << "输入错误，请重新输入！\n";
-            continue;
-        }
-        else
-        {
-            char ch = temp_input[0];
-            isFixed = ch - '0';
-            return;
-        }
+        out << "请选择账户类型（定期:1，活期:2，输入0退出当前操作）: ";
+        std::string line = readLineOrCancel(in);
+        if (line == "1")
+            return true;
+        if (line == "2")
+            return false;
+        out << "请输入正确的账户类型！请重新输入！\n";
     }
 }

@@ -61,13 +61,12 @@ target("test-wmk")
     remove_files("src/main.cpp", "src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp")
 -- xmake run test-wmk
 
-target("test-lzy")
+target("test-lzj")
     set_kind("binary")
-    add_files("tests/test-lzy.cpp")
-    add_files("src/*.cpp")
+    add_files("tests/test-lzj.cpp")
+    add_files("src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp", "src/input.cpp", "src/open.cpp")
     add_includedirs("src")
-    remove_files("src/main.cpp", "src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp")
--- xmake run test-lzy
+-- xmake run test-lzj
 
 --
 -- If you want to known more usage about xmake, please see https://xmake.io
