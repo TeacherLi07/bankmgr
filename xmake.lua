@@ -49,9 +49,8 @@ target("test-wzs")
 target("test-wj")
     set_kind("binary")
     add_files("tests/test-wj.cpp")
-    add_files("src/*.cpp")
+    add_files("src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp", "src/Sort.cpp", "src/RecorrectKey.cpp")
     add_includedirs("src")
-    remove_files("src/main.cpp", "src/BankException.cpp", "src/Date.cpp", "src/Account.cpp", "src/BankLinkedList.cpp", "src/Bank.cpp")
 -- xmake run test-wj
 
 target("test-wmk")

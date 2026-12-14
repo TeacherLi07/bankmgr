@@ -1,100 +1,74 @@
-#include <iostream>
-#include "Sort.h"
+#include "Account.h"
+#include "Bank.h"
+#include "BankException.h"
+#include "BankLinkedList.h"
+#include "Date.h"
 #include "RecorrectKey.h"
+#include "Sort.h"
+#include <cstdlib>
+#include <iostream>
+#include <sstream>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+using std::cerr;
 using std::cout;
 using std::endl;
 
-// 帮助函数：把一个账户追加到单链表尾部（不带头结点）
-void pushBack(BankListNode *&head, BankListNode *&tail, const Account &acc)
-{
-    auto *node = new BankListNode;
-    node->account = acc;
-    node->next = nullptr;
-
-    if (head == nullptr)
-    {
-        head = tail = node;  // 第一个节点
-    }
-    else
-    {
-        tail->next = node;   // 接在尾巴后面
-        tail = node;         // 更新尾指针
-    }
-}
-
-// 帮助函数：打印链表（只打印几个关键字段）
-// 这里传入的是“数据链表的首节点”，所以 main 里会传 head->next
-void printList(const BankListNode *head)
-{
-    cout << "账号\t\t姓名\t\t余额(分)\t\t开户日期\t\t类型\n";
-    while (head != nullptr)
-    {
-        const Account &a = head->account;
-        cout << a.accountID << "\t"
-             << a.ownerName << "\t\t"
-             << a.balance << "\t\t"
-             << a.creationDate.year << "-"
-             << a.creationDate.month << "-"
-             << a.creationDate.day << "\t\t"
-             << (a.isFixed ? "定期" : "活期")
-             << a.password
-             <<endl;
-        head = head->next;
-    }
-}
-
-// 释放整条链表（包含头结点）
-void freeList(BankListNode *head)
-{
-    while (head != nullptr)
-    {
-        BankListNode *tmp = head->next;
-        delete head;
-        head = tmp;
-    }
-}
+#define CHECK(cond)                                                               \
+    do                                                                            \
+    {                                                                             \
+        if (!(cond))                                                              \
+        {                                                                         \
+            cerr << "断言失败: " << #cond << " (" << __FILE__ << ":" << __LINE__  \
+                 << ")" << endl;                                                  \
+            std::exit(1);                                                         \
+        }                                                                         \
+    } while (false)
 
 int main()
 {
-    cout << "\nHello, this is wj's sort test.\n" << endl;
+#ifdef _WIN32
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
+#endif
+    cout << "===== wj 排序与改密单元测试 =====" << endl;
 
-    // 1. 准备 10 个测试数据
-    Account testAccounts[10] = {
-        {"ACC1001", "Alice",  false, "pwd1",  600000, {2023, 5, 20}, false},
-        {"ACC1005", "Dl",  true,  "pwd2",  200000, {2021, 1, 10}, true },
-        {"ACC1003", "Fl",true,  "pwd3",  800000, {2022, 3, 15}, false},
-        {"ACC1002", "Bob",    true,  "pwd4",  100000, {2020, 7,  1}, true },
-        {"ACC1010", "Ivy",    false, "pwd5", 1500000, {2019,12, 30}, false},
-        {"ACC1007", "Grace",  false, "pwd6",  300000, {2024, 2,  5}, true },
-        {"ACC1009", "Henry",  true,  "pwd7",  600000, {2018, 8, 18}, false},
-        {"ACC1004", "Brian",  true,  "pwd8",  600000, {2023, 6,  6}, true },
-        {"ACC1008", "Frank",  true,  "pwd9",  400000, {2022,10, 11}, false},
-        {"ACC1006", "Eva",    false, "pwd10", 600000, {2021, 4, 25}, true }
-    };
+    Bank bank('a');
+    bank.addAccount(Account("1003", "王芳", false, "pwd3", 30000, Date(2022, 3, 15), false));
+    bank.addAccount(Account("1001", "陈思", false, "pwd1", 80000, Date(2023, 5, 20), true));
+    bank.addAccount(Account("1002", "小灰灰", true, "pwd2", 50000, Date(2020, 7, 1), true));
 
-    // 2. 用这 10 个数据创建一条链表（带头结点）
-    BankListNode *head = new BankListNode; // 头结点，不存放有效账户数据
-    head->next = nullptr;
+    // 1. 测试四种排序
+    AccountSorter::sort(bank.accounts(), SortType::ByAccountID);
+    CHECK(bank.accounts()[0].accountID() == "1001");
+    CHECK(bank.accounts()[2].accountID() == "1003");
 
-    BankListNode *dataHead = nullptr;  // 实际数据链表的首节点
-    BankListNode *tail = nullptr;
-    for (const auto &acc : testAccounts)
-    {
-        // 先构建不带头结点的数据链表
-        pushBack(dataHead, tail, acc);
-    }
-    // 再把数据链表挂到头结点后面
-    head->next = dataHead;
+    AccountSorter::sort(bank.accounts(), SortType::ByBalance);
+    CHECK(bank.accounts()[0].accountID() == "1001");
+    CHECK(bank.accounts()[2].accountID() == "1003");
 
-    cout << "===== 原始（带头结点，以下从 head->next 开始打印） =====" << endl;
-    printList(head->next);
+    AccountSorter::sort(bank.accounts(), SortType::ByDate);
+    CHECK(bank.accounts()[0].accountID() == "1002");
+    CHECK(bank.accounts()[2].accountID() == "1001");
 
-    Sort(head);
+    AccountSorter::sort(bank.accounts(), SortType::ByName);
+    // 拼音序: 陈(Chen) < 王(Wang) < 小(Xiao)
+    CHECK(bank.accounts()[0].ownerName() == "陈思");
+    CHECK(bank.accounts()[1].ownerName() == "王芳");
+    CHECK(bank.accounts()[2].ownerName() == "小灰灰");
+    cout << "[1] 四种排序（含中文拼音序）测试通过！" << endl;
 
-    // 这里假设三个 SortByXXX 都是在“同一条链表上原地排序”的实现，
-    // 所以最后只释放一次 head 即可
-    RecorrectKey(head);
-    printList(head->next);
-    freeList(head);
+    // 2. 测试交互式改密（包含错误原密码、新旧相同、成功修改）
+    std::istringstream fakeIn("9999\n1001\nwrongpwd\npwd1\npwd1\nnewpass123\n");
+    std::ostringstream fakeOut;
+    PasswordManager::changePasswordInteractive(bank, fakeIn, fakeOut);
+
+    CHECK(bank.getAccount("1001").verifyPassword("newpass123"));
+    CHECK(!bank.getAccount("1001").verifyPassword("pwd1"));
+    cout << "[2] 密码修改与异常恢复测试通过！" << endl;
+
+    cout << "===== wj 全部测试通过！ =====" << endl;
     return 0;
 }
