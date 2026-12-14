@@ -1,67 +1,64 @@
 #include "RecorrectKey.h"
-#include "input.h"
-// 判断密码正确函数
-bool password_is_correct(BankListNode *target_Account, string Orginalpassword)
+#include "BankException.h"
+#include <string>
+
+void PasswordManager::changePasswordInteractive(Bank& bank, std::istream& in, std::ostream& out)
 {
-    if (target_Account->account.password == Orginalpassword)
-        return 1;
-    else
-        return 0;
-}
-// 修改密码函数
-void RecorrectKey(BankListNode *head)
-{
-    cout << "请输入你要查询账户的编号: (输入0以退出)" << endl;
-    string temp_account;
-    while (1)
+    out << "请输入你要修改密码账户的编号: (输入0以退出)\n";
+    std::string accountID;
+    while (true)
     {
-        getline(cin, temp_account);
-        if (temp_account == "0")
+        if (!std::getline(in, accountID) || accountID == "0")
+        {
             return;
-        else if (find_accountID(head, temp_account) == nullptr)
-        {
-            cout << "未找到该账户，请重新输入: " << endl;
-            continue;
         }
-        else
+
+        try
         {
-            cout << "请输入你的原密码: " << endl;
-            while (1)
+            Account& acc = bank.getAccount(accountID);
+
+            while (true)
             {
-                string password;
-                getline(cin, password);
-                if (password == "0")
+                out << "请输入你的原密码: (输入0以退出)\n";
+                std::string oldPwd;
+                if (!std::getline(in, oldPwd) || oldPwd == "0")
                 {
-                    printf("密码修改已取消！\n");
+                    out << "密码修改已取消！\n";
                     return;
                 }
-                if (password_is_correct(find_accountID(head, temp_account), password))
+
+                if (!acc.verifyPassword(oldPwd))
                 {
-                    while (1)
+                    out << "密码错误，请重新输入！\n";
+                    continue;
+                }
+
+                while (true)
+                {
+                    out << "请输入你要修改的新密码: (输入0以退出)\n";
+                    std::string newPwd;
+                    if (!std::getline(in, newPwd) || newPwd == "0")
                     {
-                        cout << "请输入你要修改的密码:(输入0以退出)" << endl;
-                        string RecorrectPassword;
-                        inputpassword(RecorrectPassword);
-                        if(RecorrectPassword=="0")
-                        {
-                            printf("密码修改已取消！\n");
-                            return;
-                        }
-                        else if (RecorrectPassword==find_accountID(head, temp_account)->account.password)
-                        {
-                            cout << "新密码不能与原密码相同，请重新输入:" << endl;
-                            continue;
-                        }
-                        find_accountID(head, temp_account)->account.password = RecorrectPassword;
-                        cout << "密码修改成功！\n";
+                        out << "密码修改已取消！\n";
                         return;
                     }
-                }
-                else
-                {
-                    cout << "密码错误，请重新输入: " << endl;
+
+                    try
+                    {
+                        acc.changePassword(oldPwd, newPwd);
+                        out << "密码修改成功！\n";
+                        return;
+                    }
+                    catch (const BankException& e)
+                    {
+                        out << e.what() << "，请重新输入！\n";
+                    }
                 }
             }
+        }
+        catch (const AccountNotFoundException&)
+        {
+            out << "未找到该账户，请重新输入: \n";
         }
     }
 }

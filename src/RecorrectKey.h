@@ -1,7 +1,16 @@
+#pragma once
+
+#include "Bank.h"
 #include <iostream>
-#include"deposit&withdraw.h"
-using std::cin,std::cout,std::endl;
-void RecorrectKey(BankListNode*head);
-//传输要修改的用户的指针
-bool password_is_correct(BankListNode* target_Account,string Orginalpassword);
-//传输用户的密码和要修改的用户的指针
+
+/**
+ * @brief 密码修改管理类
+ */
+class PasswordManager
+{
+public:
+    /**
+     * @brief 交互式修改指定银行中账户的密码
+     */
+    static void changePasswordInteractive(Bank& bank, std::istream& in = std::cin, std::ostream& out = std::cout);
+};
