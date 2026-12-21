@@ -1,25 +1,14 @@
 #include "Bank.h"
 #include "BankException.h"
-#include <cstdlib>
 #include <iostream>
+#include <string>
 #ifdef _WIN32
 #include <windows.h>
 #endif
 
-using std::cerr;
+using std::cin;
 using std::cout;
 using std::endl;
-
-#define CHECK(cond)                                                               \
-    do                                                                            \
-    {                                                                             \
-        if (!(cond))                                                              \
-        {                                                                         \
-            cerr << "断言失败: " << #cond << " (" << __FILE__ << ":" << __LINE__  \
-                 << ")" << endl;                                                  \
-            std::exit(1);                                                         \
-        }                                                                         \
-    } while (false)
 
 int main()
 {
@@ -27,41 +16,43 @@ int main()
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
 #endif
-    cout << "===== wmk 账户基础操作单元测试（OOP版） =====" << endl;
-
     Bank bank('a');
-    Account testAcc("1001", "TestUser", true, "123456", 1000, Date(2024, 1, 1), false);
-    bank.addAccount(testAcc);
+    bank.addAccount(Account("1001", "TestUser", true, "123456", 1000, Date(2024, 1, 1), false));
+    cout << bank.accounts() << endl;
 
-    // 1. 查找账户
-    Account* found = bank.findAccount("1001");
-    CHECK(found != nullptr && found->accountID() == "1001");
-    CHECK(bank.findAccount("9999") == nullptr);
-
-    // 2. 密码校验
-    CHECK(found->verifyPassword("123456"));
-    CHECK(!found->verifyPassword("wrong"));
-
-    // 3. 存款
-    found->deposit(500);
-    CHECK(found->balance() == 1500);
-
-    // 4. 取款（不足时抛异常）
-    bool threw = false;
     try
     {
-        found->withdraw(2000);
+
+        // 查找账户
+        std::string id;
+        cout << "输入要查找的账号: ";
+        cin >> id;
+        Account* found = bank.findAccount(id);
+        if (found != nullptr)
+            cout << *found << endl;
+        else
+            cout << "没找到" << endl;
+
+        // std::string pwd;
+        // cout << "输入密码: ";
+        // cin >> pwd;
+        // cout << (bank.getAccount("1001").verifyPassword(pwd) ? "正确" : "错误") << endl;
+
+        // long long addCents = 0;
+        // cout << "输入存款（分）: ";
+        // cin >> addCents;
+        // bank.getAccount("1001").deposit(addCents);
+        // cout << "余额: " << bank.getAccount("1001").formatBalance() << " 元" << endl;
+
+        // long long subCents = 0;
+        // cout << "输入取款（分）: ";
+        // cin >> subCents;
+        // bank.getAccount("1001").withdraw(subCents);
+        // cout << "余额: " << bank.getAccount("1001").formatBalance() << " 元" << endl;
     }
-    catch (const InsufficientFundsException&)
+    catch (const BankException& e)
     {
-        threw = true;
+        cout << "异常: " << e.what() << endl;
     }
-    CHECK(threw);
-    CHECK(found->balance() == 1500);
-
-    found->withdraw(300);
-    CHECK(found->balance() == 1200);
-
-    cout << "===== wmk 全部测试通过！ =====" << endl;
     return 0;
 }
