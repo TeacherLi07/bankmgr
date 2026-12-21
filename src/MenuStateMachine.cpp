@@ -14,7 +14,7 @@ void BankSelectState::showMenu(const AppContext& ctx) const
             << "若想要退出请输入 0\n";
 }
 
-std::unique_ptr<MenuState> BankSelectState::handle(AppContext& ctx)
+StatePtr BankSelectState::handle(AppContext& ctx)
 {
     char choice = InputHelper::readChoice(ctx.in, ctx.out, "请输入银行代码:");
     if (choice == '0')
@@ -68,7 +68,7 @@ void BankMainMenuState::showMenu(const AppContext& ctx) const
             << "=============================\n";
 }
 
-std::unique_ptr<MenuState> BankMainMenuState::handle(AppContext& ctx)
+StatePtr BankMainMenuState::handle(AppContext& ctx)
 {
     char choice = InputHelper::readChoice(ctx.in, ctx.out, "请输入你要进行的操作代号:");
     char op = static_cast<char>(std::toupper(static_cast<unsigned char>(choice)));
@@ -109,7 +109,7 @@ void QueryState::showMenu(const AppContext& ctx) const
     ctx.out << "\n--- 查询账户 ---\n";
 }
 
-std::unique_ptr<MenuState> QueryState::handle(AppContext& ctx)
+StatePtr QueryState::handle(AppContext& ctx)
 {
     AccountService::queryAccount(*ctx.currentBank, ctx.in, ctx.out);
     return std::make_unique<BankMainMenuState>();
@@ -120,7 +120,7 @@ void OpenAccountState::showMenu(const AppContext& ctx) const
     ctx.out << "\n--- 开户 ---\n";
 }
 
-std::unique_ptr<MenuState> OpenAccountState::handle(AppContext& ctx)
+StatePtr OpenAccountState::handle(AppContext& ctx)
 {
     AccountService::openAccount(*ctx.currentBank, ctx.in, ctx.out);
     ctx.currentBank->save();
@@ -132,7 +132,7 @@ void CloseAccountState::showMenu(const AppContext& ctx) const
     ctx.out << "\n--- 销户 ---\n";
 }
 
-std::unique_ptr<MenuState> CloseAccountState::handle(AppContext& ctx)
+StatePtr CloseAccountState::handle(AppContext& ctx)
 {
     AccountService::closeAccount(*ctx.currentBank, ctx.in, ctx.out);
     ctx.currentBank->save();
@@ -144,7 +144,7 @@ void ChangePasswordState::showMenu(const AppContext& ctx) const
     ctx.out << "\n--- 修改账户密码 ---\n";
 }
 
-std::unique_ptr<MenuState> ChangePasswordState::handle(AppContext& ctx)
+StatePtr ChangePasswordState::handle(AppContext& ctx)
 {
     PasswordManager::changePasswordInteractive(*ctx.currentBank, ctx.in, ctx.out);
     ctx.currentBank->save();
@@ -156,7 +156,7 @@ void SortAccountsState::showMenu(const AppContext& ctx) const
     ctx.out << "\n--- 账户排序 ---\n";
 }
 
-std::unique_ptr<MenuState> SortAccountsState::handle(AppContext& ctx)
+StatePtr SortAccountsState::handle(AppContext& ctx)
 {
     AccountSorter::sortInteractive(ctx.currentBank->accounts(), ctx.in, ctx.out);
     return std::make_unique<BankMainMenuState>();
@@ -167,7 +167,7 @@ void DepositState::showMenu(const AppContext& ctx) const
     ctx.out << "\n--- 存款 ---\n";
 }
 
-std::unique_ptr<MenuState> DepositState::handle(AppContext& ctx)
+StatePtr DepositState::handle(AppContext& ctx)
 {
     AccountService::deposit(*ctx.currentBank, ctx.in, ctx.out);
     ctx.currentBank->save();
@@ -179,7 +179,7 @@ void WithdrawState::showMenu(const AppContext& ctx) const
     ctx.out << "\n--- 取款 ---\n";
 }
 
-std::unique_ptr<MenuState> WithdrawState::handle(AppContext& ctx)
+StatePtr WithdrawState::handle(AppContext& ctx)
 {
     AccountService::withdraw(*ctx.currentBank, ctx.in, ctx.out);
     ctx.currentBank->save();
@@ -191,7 +191,7 @@ void TransferState::showMenu(const AppContext& ctx) const
     ctx.out << "\n--- 转账 ---\n";
 }
 
-std::unique_ptr<MenuState> TransferState::handle(AppContext& ctx)
+StatePtr TransferState::handle(AppContext& ctx)
 {
     TransferService::transferInteractive(*ctx.currentBank, ctx.in, ctx.out);
     return std::make_unique<BankMainMenuState>();
@@ -202,7 +202,7 @@ void InterestState::showMenu(const AppContext& ctx) const
     ctx.out << "\n--- 计算利息 ---\n";
 }
 
-std::unique_ptr<MenuState> InterestState::handle(AppContext& ctx)
+StatePtr InterestState::handle(AppContext& ctx)
 {
     InterestService::calculateInteractive(*ctx.currentBank, ctx.in, ctx.out);
     return std::make_unique<BankMainMenuState>();

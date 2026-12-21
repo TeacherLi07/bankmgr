@@ -21,6 +21,13 @@ public:
     }
 };
 
+class MenuState;
+
+/**
+ * @brief 菜单状态智能指针别名
+ */
+using StatePtr = std::unique_ptr<MenuState>;
+
 /**
  * @brief 菜单状态抽象基类（状态模式）
  */
@@ -37,84 +44,84 @@ public:
     /**
      * @brief 处理当前状态的用户操作，返回下一个状态；返回 nullptr 表示退出程序
      */
-    virtual std::unique_ptr<MenuState> handle(AppContext& ctx) = 0;
+    virtual StatePtr handle(AppContext& ctx) = 0;
 };
 
 class BankSelectState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class BankMainMenuState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class QueryState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class OpenAccountState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class CloseAccountState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class ChangePasswordState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class SortAccountsState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class DepositState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class WithdrawState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class TransferState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 class InterestState : public MenuState
 {
 public:
     void showMenu(const AppContext& ctx) const override;
-    std::unique_ptr<MenuState> handle(AppContext& ctx) override;
+    StatePtr handle(AppContext& ctx) override;
 };
 
 /**
@@ -124,7 +131,7 @@ class BankApp
 {
 private:
     AppContext ctx_;
-    std::unique_ptr<MenuState> state_;
+    StatePtr state_;
 
 public:
     explicit BankApp(std::istream& in = std::cin, std::ostream& out = std::cout);
