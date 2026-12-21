@@ -1,177 +1,127 @@
-#include"interest.h"
-#include"deposit&withdraw.h"
-#include<iostream>
-using std::cout; using std::cin; using std::getline;
-int calculateDaysBetween(Date start, Date end);
+#include "interest.h"
+#include "BankException.h"
+#include "input.h"
+#include <cmath>
+#include <format>
 
-void calculate_interest(BankListNode* head)
+std::string InterestService::formatCents(long long cents)
 {
-    string accountID_input;
-    
-    // 循环直到输入0退出或计算成功
-    while(true)
-    {
-        cout << "请输入要计算利息的账户ID(输入0退出): ";
-        getline(cin, accountID_input);
-        
-        // 检查是否要退出
-        if(accountID_input == "0")
-        {
-            cout << "退出利息计算\n";
-            return;
-        }
-        
-        // 在链表中查找账户
-        BankListNode* target_account = find_accountID(head, accountID_input);
-        
-        if(target_account == nullptr)
-        {
-            cout << "账户不存在，请重新输入！\n";
-            continue;
-        }
-        
-        // 账户存在，验证密码
-        string password_input;
-        while(true)
-        {
-            cout << "请输入账户密码(输入0退出): ";
-            getline(cin, password_input);
-            
-            if(password_input == "0")
-            {
-                cout << "退出利息计算\n";
-                return;
-            }
-            for(int i = 0; i < password_input.length(); i++) {
-                if(password_input[i] == ' ') {
-                    cout << "密码不能包含空格，请重新输入！\n";
-                    continue;
-                }
-            }
-            
-            if(password_correct(target_account, password_input))
-            {
-                cout << "密码验证成功！\n";
-                break;
-            }
-            else
-            {
-                cout << "密码错误，请重新输入！\n";
-            }
-        }
-        
-        // 获取账户信息
-        long long balance_fen = target_account->account.balance;
-        bool isFixed = target_account->account.isFixed;
-        Date creationDate = target_account->account.creationDate;
-        
-        // 输入存款到期时间
-        Date maturityDate;
-        long long number;
-        while(1)
-        {
-            cout << "请输入存款到期时间（YYYYMMDD）：（输入0退出计算服务）\n";
-            cin >> number;
-            if(number == 0)
-            {
-                cout << "退出利息计算\n";
-                return;
-            }
-            maturityDate.year = number / 10000;
-            maturityDate.month = (number - maturityDate.year*10000)/100;
-            maturityDate.day = number - maturityDate.year*10000 - maturityDate.month*100;
-            cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            if(isValid(maturityDate) && maturityDate > creationDate)
-            {
-                break;
-            }
-            else
-            {
-                cout << "输入的日期无效或早于开户日期，请重新输入！\n";
-            }
-        }
-        
-        
-        
-        // 计算存款天数
-        int depositDays = calculateDaysBetween(creationDate, maturityDate);
-        int depositDays1 = depositDays;
-        int depositYears = 0;
-        long long interest = 0;
-        
-        // 根据账户类型计算利息
-        if(!isFixed) // 活期账户
-        {
-            // 活期年利率：0.35%
-            double annualRate = 0.0035;
-            while(depositDays >= 365){
-            balance_fen += balance_fen * annualRate;
-            bool isr = (creationDate.year % 4 == 0 && creationDate.year % 100 != 0) || (creationDate.year % 400 == 0);
-            depositDays -= 365 + isr;
-            depositYears++;
-            }
-            if(depositDays != 0) balance_fen += balance_fen * annualRate * 0.5;
-        }
-        else // 定期账户
-        {
-            // 根据存款年限确定利率
-            while(depositDays >= 365){
-                depositYears++;
-            if(depositYears == 1)
-            {
-                // 第一年利率：2.75%
-                double annualRate = 0.0275;
-                balance_fen += balance_fen * annualRate;
-            }
-            else if(depositYears == 2)
-            {
-                // 第一年：2.75%，第二年：3.35%
-                double annualRate = 0.0335;
-                balance_fen += balance_fen * annualRate;
-            }
-            else
-            {
-                // 第一年：2.75%，第二年：3.35%，第三年及以后：4%
-                double annualRate = 0.04;
-                balance_fen += balance_fen * annualRate;
-            }
-            bool isr = (creationDate.year % 4 == 0 && creationDate.year % 100 != 0) || (creationDate.year % 400 == 0);
-            depositDays -= 365 + isr;
-        }
-    }
-            
-            // 如果存款时间不是整年，按半年计算
-            if(depositDays != 0)
-            {
-                if(depositYears == 0||depositYears == 1)
-                balance_fen += balance_fen * 0.0275 * 0.5; // 按半年计算，利率取第一年利率的一半
-                else if(depositYears == 2)
-                balance_fen += balance_fen * 0.0335 * 0.5;
-                else balance_fen += balance_fen * 0.04 * 0.5;
-            }
-        interest = balance_fen - target_account->account.balance;
-        // 输出结果
-        cout << "\n--------- 利息计算结果 ----------\n";
-        cout << "账户ID: " << target_account->account.accountID << "\n";
-        cout << "账户姓名: " << target_account->account.ownerName << "\n";
-        cout << "存款本金: " << target_account->account.balance/100 << " 元\n";
-        cout << "开户日期: " << creationDate.year << "-" 
-             << creationDate.month << "-" << creationDate.day << "\n";
-        cout << "到期日期: " << maturityDate.year << "-" 
-             << maturityDate.month << "-" << maturityDate.day << "\n";
-        cout << "存款天数: " << depositDays1 << " 天\n";
-        cout << "存款年限: " << depositYears << " 年\n";
-        cout << "应得利息: " << interest/100 
-        << " 元\n";
-        cout << "本息合计: " << balance_fen/100 << " 元\n";
-        cout << "----------------------------------\n\n";
-        return;
-    }
+    bool negative = cents < 0;
+    long long absCents = negative ? -cents : cents;
+    long long yuan = absCents / 100;
+    long long fen = absCents % 100;
+    return negative ? std::format("-{}.{:02}", yuan, fen)
+                    : std::format("{}.{:02}", yuan, fen);
 }
 
-int calculateDaysBetween(Date start, Date end)
+InterestResult InterestService::calculate(const Account& account, const Date& maturityDate)
 {
-    int startDays = start.year * 365 + start.month * 30 + start.day;
-    int endDays = end.year * 365 + end.month * 30 + end.day;
-    return endDays - startDays;
+    const Date& creationDate = account.creationDate();
+    if (maturityDate <= creationDate)
+    {
+        throw InvalidDateException("到期日期必须晚于开户日期");
+    }
+
+    const int totalDays = maturityDate - creationDate;
+    int remainingDays = totalDays;
+    int depositYears = 0;
+    int curYear = creationDate.year();
+    const int startMonth = creationDate.month();
+    const int startDay = creationDate.day();
+
+    auto daysInNextYear = [startMonth, startDay](int year) {
+        int checkYear = (startMonth < 2 || (startMonth == 2 && startDay <= 28)) ? year : year + 1;
+        return Date::isLeapYear(checkYear) ? 366 : 365;
+    };
+
+    double balance = static_cast<double>(account.balance());
+
+    if (!account.isFixed())
+    {
+        // 活期年利率：0.35%
+        constexpr double demandRate = 0.0035;
+        while (remainingDays >= daysInNextYear(curYear))
+        {
+            balance += balance * demandRate;
+            remainingDays -= daysInNextYear(curYear);
+            ++curYear;
+            ++depositYears;
+        }
+        if (remainingDays > 0)
+        {
+            balance += balance * demandRate * 0.5;
+        }
+    }
+    else
+    {
+        // 定期年利率：第1年 2.75%，第2年 3.35%，第3年及以后 4.00%
+        while (remainingDays >= daysInNextYear(curYear))
+        {
+            ++depositYears;
+            double annualRate = 0.04;
+            if (depositYears == 1)
+                annualRate = 0.0275;
+            else if (depositYears == 2)
+                annualRate = 0.0335;
+
+            balance += balance * annualRate;
+            remainingDays -= daysInNextYear(curYear);
+            ++curYear;
+        }
+        // 仅定期账户非整年部分按定期半年计息（修复原代码缩进导致的分支串扰）
+        if (remainingDays > 0)
+        {
+            double halfRate = 0.04;
+            if (depositYears == 0 || depositYears == 1)
+                halfRate = 0.0275;
+            else if (depositYears == 2)
+                halfRate = 0.0335;
+
+            balance += balance * halfRate * 0.5;
+        }
+    }
+
+    long long totalInCents = std::llround(balance);
+    long long interestInCents = totalInCents - account.balance();
+
+    return InterestResult{
+        account.accountID(),
+        account.ownerName(),
+        account.balance(),
+        interestInCents,
+        totalInCents,
+        totalDays,
+        depositYears,
+        creationDate,
+        maturityDate,
+        account.isFixed()
+    };
+}
+
+void InterestService::calculateInteractive(const Bank& bank, std::istream& in, std::ostream& out)
+{
+    std::string accountID = InputHelper::readAccountID(in, out, "请输入要计算利息的账户ID（输入0退出）: ");
+    const Account& account = bank.getAccount(accountID);
+
+    std::string password = InputHelper::readPassword(in, out, "请输入账户密码（输入0退出）: ");
+    if (!account.verifyPassword(password))
+    {
+        throw AuthenticationException("密码错误！");
+    }
+
+    Date maturityDate = InputHelper::readDate(in, out, "请输入存款到期日期（YYYYMMDD，输入0退出）: ");
+    InterestResult result = calculate(account, maturityDate);
+
+    out << "\n--------- 利息计算结果 ----------\n";
+    out << "账户ID: " << result.accountID << '\n';
+    out << "账户姓名: " << result.ownerName << '\n';
+    out << "账户类型: " << (result.isFixed ? "定期" : "活期") << '\n';
+    out << "存款本金: " << formatCents(result.principalInCents) << " 元\n";
+    out << "开户日期: " << result.creationDate << '\n';
+    out << "到期日期: " << result.maturityDate << '\n';
+    out << "存款天数: " << result.depositDays << " 天\n";
+    out << "存款年限: " << result.depositYears << " 年\n";
+    out << "应得利息: " << formatCents(result.interestInCents) << " 元\n";
+    out << "本息合计: " << formatCents(result.totalInCents) << " 元\n";
+    out << "----------------------------------\n\n";
 }
