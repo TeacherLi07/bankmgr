@@ -225,10 +225,13 @@ static void testBankFileIO()
     cout << "[4] 测试 Bank 文件加载/保存与异常鲁棒性..." << endl;
     Bank bankA('a');
     bankA.load();
-    CHECK(bankA.accounts().size() == 16);
+    CHECK(bankA.accounts().size() == 18);
     CHECK(bankA.findAccount("032049823") != nullptr);
     CHECK(bankA.findAccount("3123131")->ownerName() == "小甜甜 布莱尼");
     CHECK(bankA.findAccount("12837983")->formatBalance() == "1000000000000.00");
+    CHECK(bankA.findAccount("622900000000000001")->creationDate() == Date(2020, 2, 29));
+    CHECK(bankA.findAccount("622900000000000001")->balance() == 1999);
+    CHECK(bankA.findAccount("622900000000000002")->balance() == 1);
 
     // 重复开户与销户异常
     bool threw = false;

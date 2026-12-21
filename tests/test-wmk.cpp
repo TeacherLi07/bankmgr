@@ -1,105 +1,67 @@
+#include "Bank.h"
+#include "BankException.h"
+#include <cstdlib>
 #include <iostream>
-#include <string>
-#include "deposit&withdraw.h"
-using std::cin;
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+using std::cerr;
 using std::cout;
 using std::endl;
-using std::string;
+
+#define CHECK(cond)                                                               \
+    do                                                                            \
+    {                                                                             \
+        if (!(cond))                                                              \
+        {                                                                         \
+            cerr << "断言失败: " << #cond << " (" << __FILE__ << ":" << __LINE__  \
+                 << ")" << endl;                                                  \
+            std::exit(1);                                                         \
+        }                                                                         \
+    } while (false)
 
 int main()
 {
-    // 1. 初始化链表
-    cout << "正在初始化链表..." << endl;
-    BankListNode* head = createList();
+#ifdef _WIN32
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
+#endif
+    cout << "===== wmk 账户基础操作单元测试（OOP版） =====" << endl;
 
-    // 2. 创建测试账户
-    cout << "正在创建测试账户..." << endl;
-    Account testAcc;
-    testAcc.accountID = "1001";
-    testAcc.password = "123456";
-    testAcc.balance = 1000; // 初始余额 1000
-    testAcc.ownerName = "TestUser";
-    testAcc.isFixed = false;
-    
-    appendAccount(head, testAcc);
-    cout << "账户已创建: ID=1001, 密码=123456, 余额=1000" << endl;
+    Bank bank('a');
+    Account testAcc("1001", "TestUser", true, "123456", 1000, Date(2024, 1, 1), false);
+    bank.addAccount(testAcc);
 
-    // 3. 测试 find_accountID
-    cout << "\n[测试 1] find_accountID" << endl;
-    BankListNode* node = find_accountID(head, "1001");
-    if (node != nullptr && node->account.accountID == "1001") {
-        cout << "PASS: 成功找到账户 1001" << endl;
-    } else {
-        cout << "FAIL: 未找到账户 1001" << endl;
+    // 1. 查找账户
+    Account* found = bank.findAccount("1001");
+    CHECK(found != nullptr && found->accountID() == "1001");
+    CHECK(bank.findAccount("9999") == nullptr);
+
+    // 2. 密码校验
+    CHECK(found->verifyPassword("123456"));
+    CHECK(!found->verifyPassword("wrong"));
+
+    // 3. 存款
+    found->deposit(500);
+    CHECK(found->balance() == 1500);
+
+    // 4. 取款（不足时抛异常）
+    bool threw = false;
+    try
+    {
+        found->withdraw(2000);
     }
-
-    BankListNode* nodeFail = find_accountID(head, "9999");
-    if (nodeFail == nullptr) {
-        cout << "PASS: 正确处理不存在的账户" << endl;
-    } else {
-        cout << "FAIL: 错误地找到了不存在的账户" << endl;
+    catch (const InsufficientFundsException&)
+    {
+        threw = true;
     }
+    CHECK(threw);
+    CHECK(found->balance() == 1500);
 
-    if (node == nullptr) {
-        cout << "无法继续测试，因为未找到账户。" << endl;
-        destroyList(head);
-        return 0;
-    }
+    found->withdraw(300);
+    CHECK(found->balance() == 1200);
 
-    // 4. 测试 password_correct
-    cout << "\n[测试 2] password_correct" << endl;
-    if (password_correct(node, "123456")) {
-        cout << "PASS: 密码验证成功" << endl;
-    } else {
-        cout << "FAIL: 正确密码验证失败" << endl;
-    }
-
-    if (!password_correct(node, "wrong")) {
-        cout << "PASS: 错误密码被拒绝" << endl;
-    } else {
-        cout << "FAIL: 错误密码验证通过" << endl;
-    }
-
-    // 5. 测试 depositmoney
-    cout << "\n[测试 3] depositmoney" << endl;
-    long long depositAmount = 500;
-    cout << "存款: " << depositAmount << endl;
-    depositmoney(node, depositAmount);
-    if (node->account.balance == 1500) {
-        cout << "PASS: 存款成功，当前余额: " << node->account.balance << endl;
-    } else {
-        cout << "FAIL: 存款失败，期望余额 1500，实际余额: " << node->account.balance << endl;
-    }
-
-    // 6. 测试 check_diposit_valid (检查取款是否有效)
-    cout << "\n[测试 4] check_diposit_valid (检查余额是否充足)" << endl;
-    // 当前余额 1500
-    if (check_diposit_valid(node, 1000)) {
-        cout << "PASS: 余额充足检查通过 (取 1000, 余额 1500)" << endl;
-    } else {
-        cout << "FAIL: 余额充足检查失败" << endl;
-    }
-
-    if (!check_diposit_valid(node, 2000)) {
-        cout << "PASS: 余额不足检查通过 (取 2000, 余额 1500)" << endl;
-    } else {
-        cout << "FAIL: 余额不足检查失败" << endl;
-    }
-
-    // 7. 测试 withdrawmoney
-    cout << "\n[测试 5] withdrawmoney" << endl;
-    long long withdrawAmount = 300;
-    cout << "取款: " << withdrawAmount << endl;
-    withdrawmoney(node, withdrawAmount);
-    if (node->account.balance == 1200) {
-        cout << "PASS: 取款成功，当前余额: " << node->account.balance << endl;
-    } else {
-        cout << "FAIL: 取款失败，期望余额 1200，实际余额: " << node->account.balance << endl;
-    }
-
-    // 清理
-    destroyList(head);
-    cout << "\n所有测试结束。" << endl;
-
+    cout << "===== wmk 全部测试通过！ =====" << endl;
     return 0;
 }
