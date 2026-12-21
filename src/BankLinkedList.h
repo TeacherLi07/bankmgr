@@ -8,7 +8,7 @@
 #include <vector>
 
 /**
- * @brief 手动实现的单向链表容器类，显式实现 Rule of Five 资源管理
+ * @brief 手动实现的单向链表容器类
  */
 class BankList
 {
@@ -25,7 +25,7 @@ private:
         }
     };
 
-    Node* head_ = nullptr; // 哨兵头结点
+    Node* head_ = nullptr; // 头结点
     size_t size_ = 0;
 
     void ensureHead();
@@ -47,7 +47,7 @@ public:
     size_t size() const { return size_; }
 
     /**
-     * @brief 清空所有数据节点（保留哨兵头结点）
+     * @brief 清空所有数据节点（保留头结点）
      */
     void clear();
 
